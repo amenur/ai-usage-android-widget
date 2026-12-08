@@ -1,0 +1,16 @@
+[Unit]
+Description=AI Usage Android Widget local server
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/workspace/ai-usage-android-widget/server
+ExecStart=/usr/bin/python3 %h/workspace/ai-usage-android-widget/server/server.py
+Environment=AI_USAGE_HOST=0.0.0.0
+Environment=AI_USAGE_PORT=8787
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

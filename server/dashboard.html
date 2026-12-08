@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>AI Usage · T3 + Antigravity</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #191f2e;
+      --border: #252c3f;
+      --text: #eef2ff;
+      --muted: #8b95ad;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Fira Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .title-block .sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .pill.active {
+      background: #1e293b;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .pill:hover { color: var(--text); }
+    .btn-apk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 18px 0 10px;
+    }
+    .providers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .providers { grid-template-columns: 1fr; }
+    }
+    .prov-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .prov-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .prov-model {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+    .prov-money {
+      font-weight: 700;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .prov-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .quota-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quota-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .quota-row-top .q-lbl { color: var(--text); font-weight: 600; }
+    .quota-row-top .q-rem { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar-track {
+      height: 7px;
+      width: 100%;
+      background: #0d1018;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .chart-card {
+      padding: 14px;
+    }
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    svg.daily-chart {
+      display: block;
+      width: 100%;
+      height: 160px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 12px 0;
+    }
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .state-badge.stale {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .state-badge.unavailable {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-block">
+        <h1>AI Usage · Todos los modelos</h1>
+        <div class="sub" id="subtitle">Cargando datos del servidor…</div>
+      </div>
+      <div class="controls">
+        <button class="pill" data-range="today">Hoy</button>
+        <button class="pill active" data-range="7d">7d</button>
+        <button class="pill" data-range="30d">30d</button>
+        <button class="pill" data-range="all">Total</button>
+        <button class="pill" id="btn-refresh" title="Actualizar ahora">↻</button>
+        <a class="btn-apk" id="btn-apk" href="/download/ai-usage-widget.apk">⬇ APK Android</a>
+      </div>
+    </header>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <section class="kpis" id="kpis">
+      <div class="card">
+        <div class="kpi-label" id="kpi-cost-label">Coste API equiv.</div>
+        <div class="kpi-val" id="kpi-cost">—</div>
+        <div class="kpi-sub" id="kpi-range">Últimos 7 días</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Tokens totales</div>
+        <div class="kpi-val" id="kpi-tokens">—</div>
+        <div class="kpi-sub" id="kpi-io">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Ahorro caché</div>
+        <div class="kpi-val" id="kpi-cache">—</div>
+        <div class="kpi-sub" id="kpi-cache-sub">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Turnos</div>
+        <div class="kpi-val" id="kpi-turns">—</div>
+        <div class="kpi-sub" id="kpi-reasoning">—</div>
+      </div>
+    </section>
+
+    <div class="section-title">Proveedores y cuotas restantes</div>
+    <section class="providers" id="providers"></section>
+
+    <div class="section-title">Gasto diario equivalente en API (USD)</div>
+    <section class="card chart-card">
+      <div class="chart-wrap" id="chart-wrap"></div>
+    </section>
+
+    <div class="section-title">Desglose por modelo</div>
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo</th>
+              <th>Proveedor</th>
+              <th class="num">Turnos</th>
+              <th class="num">Tokens</th>
+              <th class="num">Coste API</th>
+            </tr>
+          </thead>
+          <tbody id="models-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentRange = new URLSearchParams(location.search).get("range") || "7d";
+    if (!["today", "7d", "30d", "all"].includes(currentRange)) currentRange = "7d";
+
+    function fmtNum(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+      return String(n);
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    }
+
+    function quotaColor(rem) {
+      if (rem <= 15) return "#ef4444";
+      if (rem <= 40) return "#f59e0b";
+      return "#10b981";
+    }
+
+    function renderProviders(providers) {
+      const el = document.getElementById("providers");
+      el.innerHTML = providers.map(p => {
+        let quotaHtml = "";
+        if (p.state === "unavailable") {
+          quotaHtml = `<div><span class="state-badge unavailable">No disponible · error al leer fuente local</span></div>`;
+        } else if (p.quota && p.quota.available && p.quota.windows.length) {
+          const staleBanner = (p.quota.state === "stale" && p.quota.age_text)
+            ? `<div><span class="state-badge stale">⚠ Cuota actualizada hace ${esc(p.quota.age_text)}</span></div>`
+            : "";
+          quotaHtml = staleBanner + p.quota.windows.map(w => {
+            const rem = Math.round(w.remaining_percent);
+            const col = quotaColor(rem);
+            const reset = w.resets_in ? ` · reset ${esc(w.resets_in)}` : "";
+            return `
+              <div>
+                <div class="quota-row-top">
+                  <span class="q-lbl">${esc(w.label)}</span>
+                  <span class="q-rem">${rem}% libre${reset}</span>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width:${rem}%;background:${col}"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        } else {
+          const share = Math.round(p.cost_share_percent || 0);
+          quotaHtml = `
+            <div>
+              <span class="state-badge">Sin cuota reportada en local · ${share}% del gasto API</span>
+            </div>
+          `;
+        }
+        const tokMeta = p.source_ok === false ? "Fuente no disponible" : `${esc(p.tokens_text)} tokens`;
+        return `
+          <article class="card" data-provider="${esc(p.id)}" data-state="${esc(p.state || 'fresh')}">
+            <div class="prov-head">
+              <div>
+                <div class="prov-name">
+                  <span class="dot" style="background:${esc(p.accent)}"></span>
+                  <span>${esc(p.name)}</span>
+                </div>
+                <div class="prov-model">${esc(p.top_model)}</div>
+              </div>
+              <div class="prov-money">${esc(p.cost_text)}</div>
+            </div>
+            <div class="prov-meta">
+              <span>${tokMeta}</span>
+              <span>${p.turns} turnos</span>
+            </div>
+            <div class="quota-block">${quotaHtml}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderChart(daily) {
+      const wrap = document.getElementById("chart-wrap");
+      if (!daily || !daily.length) {
+        wrap.innerHTML = '<div class="empty">Sin actividad registrada en este rango.</div>';
+        return;
+      }
+      const colors = { antigravity: "#38bdf8", claude: "#f59e0b", codex: "#10b981", opencode: "#a78bfa" };
+      const order = ["antigravity", "claude", "codex", "opencode"];
+      const maxVal = Math.max(...daily.map(d => d.cost_usd), 0.01);
+      const W = Math.max(320, daily.length * 44);
+      const H = 160;
+      const padTop = 18, padBot = 24, barAreaH = H - padTop - padBot;
+      const colW = W / daily.length;
+      const barW = Math.min(28, Math.max(10, colW * 0.58));
+
+      const bars = daily.map((d, i) => {
+        const cx = i * colW + colW / 2;
+        const x = cx - barW / 2;
+        let yCursor = padTop + barAreaH;
+        const rects = order.map(prov => {
+          const v = (d.by_provider && d.by_provider[prov]) || 0;
+          if (v <= 0) return "";
+          const h = Math.max(1, (v / maxVal) * barAreaH);
+          yCursor -= h;
+          return `<rect x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${colors[prov]}"><title>${d.date} · ${prov}: $${v.toFixed(2)}</title></rect>`;
+        }).join("");
+        const label = d.date.slice(5);
+        const topLabel = d.cost_usd >= 1 ? `$${Math.round(d.cost_usd)}` : (d.cost_usd > 0 ? `$${d.cost_usd.toFixed(2)}` : "");
+        return `
+          ${rects}
+          <text x="${cx.toFixed(1)}" y="${Math.max(11, yCursor - 4).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-size="10">${topLabel}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#64748b" font-size="10">${label}</text>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `<svg class="daily-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bars}</svg>`;
+    }
+
+    function renderModels(models) {
+      const tbody = document.getElementById("models-body");
+      if (!models || !models.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Sin uso en este rango.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = models.map(m => `
+        <tr>
+          <td><span class="dot" style="display:inline-block;margin-right:6px;background:${esc(m.accent)}"></span>${esc(m.label)}</td>
+          <td style="color:var(--muted)">${esc(m.provider_name)}</td>
+          <td class="num">${m.turns}</td>
+          <td class="num">${esc(m.tokens_text)}</td>
+          <td class="num" style="font-weight:700">${esc(m.cost_text)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadData(force = false) {
+      const errEl = document.getElementById("error-banner");
+      errEl.style.display = "none";
+      try {
+        const url = `/api/usage?range=${encodeURIComponent(currentRange)}${force ? "&force=1" : ""}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        document.querySelectorAll(".pill[data-range]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.range === data.range);
+        });
+
+        const t = data.totals;
+        document.getElementById("subtitle").textContent = `${data.host} · Actualizado ${data.generated_at_hhmm}`;
+        document.getElementById("kpi-cost-label").textContent = t.label || "Coste API equiv.";
+        document.getElementById("kpi-cost").textContent = t.cost_text;
+        document.getElementById("kpi-range").textContent = data.range_label;
+        document.getElementById("kpi-tokens").textContent = fmtNum(t.tokens);
+        document.getElementById("kpi-io").textContent = `In ${fmtNum(t.uncached_input)} · Out ${fmtNum(t.output)}`;
+
+        const totalIn = t.uncached_input + t.cached_input + t.cache_creation;
+        const cachePct = totalIn > 0 ? Math.round((t.cached_input / totalIn) * 100) : 0;
+        document.getElementById("kpi-cache").textContent = `${cachePct}%`;
+        document.getElementById("kpi-cache-sub").textContent = `${fmtNum(t.cached_input)} en caché`;
+
+        document.getElementById("kpi-turns").textContent = String(t.turns);
+        document.getElementById("kpi-reasoning").textContent = `${fmtNum(t.reasoning)} tok razonamiento`;
+
+        renderProviders(data.providers);
+        renderChart(data.daily);
+        renderModels(data.models);
+      } catch (e) {
+        errEl.textContent = "No se pudo cargar /api/usage: " + e.message;
+        errEl.style.display = "block";
+      }
+    }
+
+    document.querySelectorAll(".pill[data-range]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentRange = btn.dataset.range;
+        const u = new URL(location.href);
+        u.searchParams.set("range", currentRange);
+        history.replaceState(null, "", u);
+        loadData(false);
+      });
+    });
+    document.getElementById("btn-refresh").addEventListener("click", () => loadData(true));
+    loadData(false);
+  </script>
+</body>
+</html>
