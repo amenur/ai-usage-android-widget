@@ -10,32 +10,27 @@ The host machine already holds all your coding logs, SQLite state, model rate ta
 
 First, a background collector on your machine reads each local provider store every 60 seconds and writes one atomic snapshot file (`chmod 0600`). HTTP requests never block on SQLite locks or JSONL scans.
 
-```mermaid
-flowchart LR
-  S["Local stores\n(T3 SQLite, Claude JSONL,\nCodex JSONL, OpenCode DB,\nagy usage --json)"] -->|"read-only scan\nevery 60 s"| C["SnapshotStore\n(Python 3 stdlib)"]
-  C -->|"atomic write\n0600"| F["snapshot.json\n+ memory cache"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-1-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/diagram-1-light.png">
+  <img alt="Step 1: Local AI stores scanned every 60 seconds into SnapshotStore and atomic snapshot.json" src="docs/diagram-1-dark.png" width="780">
+</picture>
 
 Next, the HTTP server serves `GET /api/usage` from that in-memory snapshot over Tailscale. The Android widget is a thin 29 KB native `RemoteViews` client that renders the exact strings, percentages, and states the server sends, and caches the latest JSON in `SharedPreferences` so the widget stays useful when your PC sleeps.
 
-```mermaid
-flowchart LR
-  S["Local stores"] -->|"60 s scan"| C["SnapshotStore"]
-  C -->|"in-memory"| H["server.py\n(:8787 over Tailscale)"]
-  H -->|"GET /api/usage\n(spec_version: 2)"| W["Android Widget\n(29 KB APK)"]
-  W -->|"offline fallback"| P["SharedPreferences\ncache"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-2-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/diagram-2-light.png">
+  <img alt="Step 2: server.py serves GET /api/usage over Tailscale to the 29 KB Android widget with SharedPreferences offline cache" src="docs/diagram-2-dark.png" width="780">
+</picture>
 
 Finally, interactive controls live directly on the home screen. Tapping `Hoy`, `7d`, `30d`, or `↻` triggers an async broadcast (`goAsync()`) without opening an app. Passing `?force=1` runs an immediate live quota refresh (including `agy usage --json`), and tapping `Detalle ↗` opens the built-in web dashboard in your mobile browser.
 
-```mermaid
-flowchart LR
-  S["Local stores\n+ agy usage --json"] -->|"60 s / on force=1"| C["SnapshotStore"]
-  C --> H["server.py\n(:8787)"]
-  H -->|"pre-formatted\nwidget_rows[]"| W["Android Widget\n(Hoy / 7d / 30d / ↻)"]
-  W -->|"tap ↻ or range\n(?force=1)"| H
-  W -->|"tap Detalle ↗"| D["Web Dashboard\n(GET /)"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagram-3-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/diagram-3-light.png">
+  <img alt="Step 3: Interactive return edges from the widget back to server.py with force=1 and to the Web Dashboard" src="docs/diagram-3-dark.png" width="780">
+</picture>
 
 ## Why it is built this way
 
