@@ -42,10 +42,15 @@ class AndroidWidgetApkTest(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
         out = res.stdout
         self.assertIn("name='dev.amenur.aiusagewidget'", out)
-        self.assertIn("versionCode='3'", out)
-        self.assertIn("versionName='1.2.0'", out)
+        self.assertIn("versionCode='4'", out)
+        self.assertIn("versionName='1.3.0'", out)
         self.assertIn("uses-permission: name='android.permission.INTERNET'", out)
         self.assertIn("launchable-activity: name='dev.amenur.aiusagewidget.MainActivity'", out)
+
+    def test_tap_to_refresh_bound_to_body_and_rows(self) -> None:
+        src = (ANDROID_DIR / "src/dev/amenur/aiusagewidget/UsageWidgetProvider.java").read_text(encoding="utf-8")
+        self.assertIn("rv.setOnClickPendingIntent(R.id.header_totals, refreshPi);", src)
+        self.assertIn("rv.setOnClickPendingIntent(rowId, refreshPi);", src)
 
     def test_widget_layout_distributes_height_and_legible_sizes(self) -> None:
         tree = ET.parse(LAYOUT_PATH)

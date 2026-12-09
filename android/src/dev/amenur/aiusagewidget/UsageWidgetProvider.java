@@ -199,7 +199,12 @@ public class UsageWidgetProvider extends AppWidgetProvider {
         rv.setOnClickPendingIntent(R.id.btn_today, makeRangeIntent(context, "today", 101));
         rv.setOnClickPendingIntent(R.id.btn_7d, makeRangeIntent(context, "7d", 102));
         rv.setOnClickPendingIntent(R.id.btn_30d, makeRangeIntent(context, "30d", 103));
-        rv.setOnClickPendingIntent(R.id.btn_refresh, makeRefreshIntent(context, 104));
+        PendingIntent refreshPi = makeRefreshIntent(context, 104);
+        rv.setOnClickPendingIntent(R.id.btn_refresh, refreshPi);
+        rv.setOnClickPendingIntent(R.id.header_totals, refreshPi);
+        for (int rowId : ROW_CONTAINER_IDS) {
+            rv.setOnClickPendingIntent(rowId, refreshPi);
+        }
 
         // Optional tap on footer opens the full dashboard in browser
         String dashUrl = UsageStore.getServerUrl(context) + "/?range=" + range;
